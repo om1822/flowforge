@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FlowForge — AI Workflow Automation Agent</title>
+<meta name="description" content="FlowForge maps a business workflow, finds the bottlenecks, and turns each one into a scored automation spec with projected ROI — the way an AI automation team actually works." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">⚒️</div>
+    <div>
+      <div class="brand-name">FlowForge</div>
+      <div class="brand-sub">AI Workflow Automation Agent</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="pill pill-live"><span class="dot"></span> Live demo</span>
+    <span class="pill">Built by Om Lakhia</span>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Describe a workflow. <span class="grad">Get an automation plan with ROI.</span></h1>
+  <p>FlowForge does what an AI automation team does on day one: it maps your workflow step by step, flags the
+     handoffs, waits and copy-paste work that eat your week, then turns each bottleneck into a buildable
+     agent spec — scored by impact and effort, with guardrails, an eval plan, and a success metric.</p>
+</section>
+
+<main class="layout">
+  <!-- ============ INPUT PANEL ============ -->
+  <section class="panel input-panel">
+    <div class="panel-head">
+      <h2>1 · The workflow</h2>
+      <span class="hint">One step per line works best</span>
+    </div>
+
+    <div class="samples">
+      <span class="samples-label">Try a real one:</span>
+      <button class="chip" data-sample="support">Customer support tickets</button>
+      <button class="chip" data-sample="sales">Sales lead follow-up</button>
+      <button class="chip" data-sample="finance">Invoice processing</button>
+      <button class="chip" data-sample="onboarding">Employee onboarding</button>
+    </div>
+
+    <textarea id="workflowInput" rows="11" spellcheck="false" placeholder="e.g.
+Agent receives a support ticket in Zendesk (~2 min)
+Reads the customer's past orders in Shopify to get context (~8 min)
+Searches the help center and past tickets for a similar issue (~10 min)
+Drafts a reply and personalizes it (~12 min)
+Waits for a team lead to approve refunds over $100 (wait ~4 hrs)
+Copies the resolution into Salesforce notes (~5 min)"></textarea>
+
+    <div class="grid-inputs">
+      <label>Runs per week
+        <input type="number" id="runsPerWeek" value="120" min="1" max="100000" />
+      </label>
+      <label>People doing it
+        <input type="number" id="teamSize" value="4" min="1" max="1000" />
+      </label>
+      <label>Loaded cost / hour ($)
+        <input type="number" id="hourlyCost" value="55" min="1" max="1000" />
+      </label>
+    </div>
+
+    <button id="runBtn" class="run-btn">▶ &nbsp;Run the agent</button>
+    <div id="runError" class="run-error" hidden></div>
+
+    <div class="pipeline" id="pipeline" hidden>
+      <div class="pipeline-title">Agent pipeline</div>
+      <ol id="stageList"></ol>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="results" id="results">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">🗺️</div>
+      <h3>Your automation plan will appear here</h3>
+      <p>Pick a sample workflow on the left (they're modelled on real support, sales, finance and ops work)
+         or paste your own, then run the agent. You'll get a workflow map, an impact/effort ranking,
+         buildable specs, and the ROI math — baseline vs. projected.</p>
+    </div>
+
+    <div id="report" hidden>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>2 · Workflow map</h2>
+          <span class="hint" id="mapSummary"></span>
+        </div>
+        <div id="stepMap" class="step-map"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><h2>3 · Impact vs. effort</h2></div>
+          <div id="quadrant"></div>
+          <div class="quad-legend">
+            <span><i class="q q-quick"></i> Quick wins — build first</span>
+            <span><i class="q q-strategic"></i> Strategic bets</span>
+            <span><i class="q q-fill"></i> Fill-ins</span>
+            <span><i class="q q-avoid"></i> Not yet</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>ROI — baseline vs. projected</h2></div>
+          <div id="roiTable"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>4 · Automation specs</h2>
+          <span class="hint">Ranked by priority — click a card for the full spec</span>
+        </div>
+        <div id="opportunities"></div>
+        <div class="actions-row">
+          <button id="saveRunBtn" class="ghost-btn">💾 Save this plan to the portfolio</button>
+          <span id="saveMsg" class="save-msg"></span>
+        </div>
+      </div>
+
+      <div class="panel" id="portfolioPanel" hidden>
+        <div class="panel-head">
+          <h2>Automation portfolio</h2>
+          <span class="hint">Every saved plan, rolled up — this is how impact gets proven over time</span>
+        </div>
+        <div id="portfolio"></div>
+      </div>
+
+      <details class="panel log-panel">
+        <summary>Agent run log — observability</summary>
+        <div id="runLog" class="run-log"></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>FlowForge</strong> · Built by <strong>Om Lakhia</strong> — AI Engineer (LLM, RAG &amp; agentic systems).
+  Demo mode: the analysis engine runs deterministically in your browser so the demo needs no API key.
+  In production the same pipeline is driven by an LLM planner with per-step evals, human-in-the-loop
+  guardrails and cost tracking. All workflows and figures are illustrative.</p>
+</footer>
+
+<script src="agent.js"></script>
+</body>
+</html>
