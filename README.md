@@ -1,6 +1,6 @@
 # FlowForge — AI Workflow Automation Agent
 
-**Live demo:** https://flowforge-omlakhia.vercel.app _(placeholder — replaced with the deployed URL at launch)_
+**Live demo:** https://flowforge-mu-five.vercel.app
 
 FlowForge does the first two weeks of an AI automation team's job in about three seconds:
 give it a business workflow in plain language and it returns an **automation plan with ROI**.
